@@ -1,0 +1,72 @@
+name: Android APK Release
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu cek
+        uses: actions/checkout@v4
+
+      - name: JDK 17 kur
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Android SDK kur
+        uses: android-actions/setup-android@v3
+
+      - name: Gradle kurulumu
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Release APK derle
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+
+      - name: Release APK imzala ve hazirla
+        run: |
+          TAG_NAME="${GITHUB_REF_NAME:-v1.0.0}"
+          BUILD_TOOLS_DIR=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          UNSIGNED_APK="app/build/outputs/apk/release/app-release-unsigned.apk"
+          ALIGNED_APK="app/build/outputs/apk/release/app-release-aligned.apk"
+          FINAL_APK="SQL-Proje-Gorme-Engelliler-Uygulamasi-${TAG_NAME}.apk"
+
+          keytool -genkeypair -v \
+            -keystore release-temp.jks \
+            -alias erisim \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass erisim123 -keypass erisim123 \
+            -dname "CN=GormeEngellilerErisim, OU=Mobile, O=MAUN, L=Mus, ST=Mus, C=TR"
+
+          "$BUILD_TOOLS_DIR/zipalign" -p -f 4 "$UNSIGNED_APK" "$ALIGNED_APK"
+          "$BUILD_TOOLS_DIR/apksigner" sign \
+            --ks release-temp.jks \
+            --ks-pass pass:erisim123 \
+            --key-pass pass:erisim123 \
+            --out "$FINAL_APK" \
+            "$ALIGNED_APK"
+          "$BUILD_TOOLS_DIR/apksigner" verify "$FINAL_APK"
+          rm -f release-temp.jks
+
+      - name: GitHub Release Yayinla
+        uses: softprops/action-gh-release@v2
+        with:
+          name: "Görme Engelliler İçin Uygulama ${{ github.ref_name }}"
+          body: |
+            ## SQL Proje — Görme Engelliler İçin Uygulama (${{ github.ref_name }})
+            Telefona doğrudan kurulabilir imzalı APK sürümüdür.
+
+            ### Kurulum
+            1. Aşağıdaki `.apk` dosyasını Android telefonunuza indirin.
+            2. Dosyaya dokunup bilinmeyen kaynaklara izin vererek kurun.
+          files: SQL-Proje-Gorme-Engelliler-Uygulamasi-*.apk

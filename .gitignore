@@ -1,0 +1,32 @@
+# Gradle & Kotlin caches
+.gradle/
+.kotlin/
+build/
+**/build/
+
+# Android Studio & IntelliJ
+.idea/
+*.iml
+*.ipr
+*.iws
+captures/
+.navigation/
+output.json
+
+# Local environment, secrets & signing keys
+local.properties
+*.keystore
+*.jks
+key.properties
+
+# Compiled packages (yayinlar GitHub Releases uzerinden dagitilir)
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# OS & Logs
+.DS_Store
+Thumbs.db
+*.log
+hs_err_pid*
