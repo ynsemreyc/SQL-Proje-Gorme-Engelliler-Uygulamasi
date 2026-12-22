@@ -1,4 +1,4 @@
-# SQL Proje — Görme Engelliler İçin Uygulama (RojinYol)
+# SQL Proje — Görme Engelliler İçin Uygulama 
 
 Görme engelli öğrenciler için **Muş Alparslan Üniversitesi Külliyesi'nin gerçek harita koordinatlarıyla** çalışan, haritanın/GPS'in çekmediği kapalı koridorlarda ise pusula ve adım sayar ile yönlendirme sunan **modüler** Android erişilebilirlik uygulaması (`com.rojinyol.erisim`).
 
